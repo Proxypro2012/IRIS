@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IRIS API Reference</title>
+<meta name="description" content="IRIS Risk Intelligence API reference — endpoints, authentication, webhooks." />
+<style>
+  :root {
+    --black: #020407; --deep: #060d1a; --navy: #0a1628; --electric: #2563EB;
+    --sky: #60a5fa; --white: #f8faff; --muted: rgba(148,163,184,0.8);
+    --ok: #10b981; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: var(--white); font: 16px/1.65 Inter, system-ui, sans-serif; }
+  .wrap { display: flex; min-height: 100vh; max-width: 1280px; margin: 0 auto; }
+  nav { width: 240px; flex-shrink: 0; padding: 2.5rem 1.5rem; border-right: 1px solid rgba(148,163,184,0.15); position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+  nav .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.04em; margin-bottom: 2rem; display: block; color: var(--white); text-decoration: none; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 0.35rem 0; font-size: 0.9rem; }
+  nav a:hover { color: var(--sky); }
+  main { flex: 1; padding: 2.5rem 3rem; min-width: 0; }
+  h1 { font-size: 2.2rem; letter-spacing: -0.03em; margin-bottom: 0.5rem; }
+  h2 { font-size: 1.4rem; margin: 3rem 0 1rem; padding-top: 1rem; border-top: 1px solid rgba(148,163,184,0.15); letter-spacing: -0.02em; }
+  h3 { font-size: 1.05rem; margin: 1.8rem 0 0.6rem; color: var(--sky); }
+  p, li { color: var(--muted); }
+  ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+  code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.85em; background: rgba(37,99,235,0.12); padding: 0.1em 0.35em; border-radius: 4px; color: var(--sky); }
+  pre { background: var(--deep); border: 1px solid rgba(148,163,184,0.15); border-radius: 10px; padding: 1.1rem; overflow-x: auto; margin: 0.8rem 0 1.4rem; }
+  pre code { background: none; padding: 0; color: #c7d6f0; font-size: 0.82rem; line-height: 1.6; }
+  .method { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 5px; margin-right: 0.5rem; vertical-align: middle; }
+  .post { background: rgba(16,185,129,0.15); color: var(--ok); }
+  .get { background: rgba(37,99,235,0.18); color: var(--sky); }
+  .del { background: rgba(239,68,68,0.15); color: #f87171; }
+  table { border-collapse: collapse; width: 100%; margin: 0.8rem 0 1.4rem; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.5rem 0.8rem; border-bottom: 1px solid rgba(148,163,184,0.12); color: var(--muted); }
+  th { color: var(--white); font-weight: 600; }
+  @media (max-width: 800px) { nav { display: none; } main { padding: 1.5rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="API sections">
+  <a class="logo" href="/">IRIS</a>
+  <a href="#auth">Authentication</a>
+  <a href="#rate-limits">Rate limits</a>
+  <a href="#risk">POST /v1/risk</a>
+  <a href="#properties">Properties</a>
+  <a href="#calls">Calls</a>
+  <a href="#events">Events</a>
+  <a href="#webhooks">Webhooks</a>
+  <a href="#usage">Usage</a>
+  <a href="#damage">Damage analysis</a>
+  <a href="#errors">Errors</a>
+</nav>
+<main>
+  <h1>IRIS API Reference</h1>
+  <p>Base URL: <code>https://&lt;your-deployment&gt;/api</code> · All endpoints are JSON over HTTPS.</p>
+
+  <h2 id="auth">Authentication</h2>
+  <p>Every request requires your tenant API key as a bearer token:</p>
+  <pre><code>Authorization: Bearer iris_demo_b6d2f8e4a1c94a7d…</code></pre>
+  <p>Keys are managed in the dashboard under <strong>API &amp; Usage</strong>. Rotating a key invalidates the old one immediately.</p>
+
+  <h2 id="rate-limits">Rate limits</h2>
+  <table>
+    <tr><th>Plan</th><th>Requests/min</th><th>Risk API calls/mo</th><th>Call minutes/mo</th></tr>
+    <tr><td>Starter</td><td>100</td><td>10,000</td><td>500</td></tr>
+    <tr><td>Growth</td><td>1,000</td><td>500,000</td><td>25,000</td></tr>
+    <tr><td>Enterprise</td><td>5,000</td><td>Unlimited</td><td>Unlimited</td></tr>
+  </table>
+
+  <h2 id="risk">Risk Intelligence</h2>
+  <h3><span class="method post">POST</span>/api/v1/risk</h3>
+  <p>Full risk profile for a coordinate, address, or US ZIP. Results are cached for 24 hours.</p>
+  <pre><code>curl -X POST https://iris.example/api/v1/risk \
+  -H "Authorization: Bearer $IRIS_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"zip": "90210"}'</code></pre>
+  <p>Body — one of: <code>{"lat": 34.05, "lng": -118.24}</code>, <code>{"address": "123 Main St, Los Angeles CA"}</code>, <code>{"zip": "90210"}</code>. Optional: <code>homeValue</code>, <code>carValue</code>, <code>ownershipType</code> (<code>owner | renter | landlord</code>).</p>
+  <pre><code>{
+  "riskScore": 100,
+  "riskRating": "Very High",
+  "eal": { "home": 8470, "car": 625, "total": 9095 },
+  "insuranceGap": 333200,
+  "recommendedCoverage": 489388,
+  "annualPremiumEstimate": 7485,
+  "claimLikelihoodPct": 14,
+  "topHazards": [
+    { "code": "ERQK", "name": "Earthquake", "pct": 21.3, "rating": "Very High", "score": 100 },
+    { "code": "WFIR", "name": "Wildfire", "pct": 20.9, "rating": "Very High", "score": 99.9 }
+  ],
+  "county": "Los Angeles County",
+  "countyFips": "06037",
+  "state": "CA",
+  "femaAvailable": true,
+  "computedAt": "2026-06-10T14:22:00Z"
+}</code></pre>
+
+  <h2 id="properties">Properties</h2>
+  <h3><span class="method post">POST</span>/api/v1/properties</h3>
+  <p>Register a property for continuous monitoring. The risk score is computed inline.</p>
+  <pre><code>{ "address": "1200 E Colorado Blvd, Pasadena CA",
+  "ownerPhone": "+13105550101", "homeValue": 820000 }
+
+→ { "propertyId": "uuid", "riskScore": 81.2,
+    "riskRating": "Very High", "monitoringActive": true }</code></pre>
+  <h3><span class="method get">GET</span>/api/v1/properties</h3>
+  <p>List registered properties. Query params: <code>limit</code>, <code>offset</code>, <code>zip</code>, <code>riskMin</code>.</p>
+  <h3><span class="method get">GET</span>/api/v1/properties/:id</h3>
+  <p>Property detail including the last 20 calls.</p>
+
+  <h2 id="calls">AI Phone Calls</h2>
+  <h3><span class="method post">POST</span>/api/v1/calls/dispatch</h3>
+  <pre><code>{
+  "propertyId": "uuid",
+  "callType": "emergency_alert",   // emergency_alert | claims_intake | check_in
+  "context": {
+    "eventType": "earthquake", "magnitude": 5.8,
+    "distanceMiles": 12, "nearestShelter": "Lincoln High School"
+  }
+}</code></pre>
+  <p>Returns <code>202</code> with <code>{ callId, vapiCallId, status }</code>. If the phone provider is unavailable the call is queued as <code>pending_provider</code> and retried automatically (up to 2 retries, 15 minutes apart).</p>
+  <h3><span class="method get">GET</span>/api/v1/calls/:callId</h3>
+  <p>Poll status, transcript, structured output, and recording URL.</p>
+  <h3><span class="method get">GET</span>/api/v1/calls</h3>
+  <p>List calls. Query params: <code>status</code>, <code>callType</code>, <code>limit</code>, <code>offset</code>.</p>
+
+  <h2 id="events">Events</h2>
+  <h3><span class="method get">GET</span>/api/v1/events</h3>
+  <p>Recent detected disaster events. Query params: <code>source</code> (<code>usgs | noaa | nws | calfire</code>), <code>type</code>, <code>since</code> (ISO timestamp), and a radius filter via <code>lat</code>, <code>lng</code>, <code>radius_miles</code>.</p>
+
+  <h2 id="webhooks">Webhooks</h2>
+  <h3><span class="method post">POST</span>/api/v1/webhooks</h3>
+  <pre><code>{ "url": "https://your-app.com/webhooks/iris",
+  "events": ["event.detected", "call.completed", "claim.filed"] }</code></pre>
+  <p>The delivery secret is returned once on creation. Deliveries carry an <code>X-IRIS-Signature: sha256=&lt;hmac&gt;</code> header — HMAC-SHA256 of the raw body with your secret.</p>
+  <h3><span class="method get">GET</span>/api/v1/webhooks · <span class="method del">DELETE</span>/api/v1/webhooks/:id</h3>
+
+  <h2 id="usage">Usage</h2>
+  <h3><span class="method get">GET</span>/api/v1/usage</h3>
+  <p>Current month API calls, call minutes, plan limits, daily series, and approaching-limit warnings.</p>
+
+  <h2 id="damage">Damage Analysis</h2>
+  <h3><span class="method post">POST</span>/api/v1/damage/analyze</h3>
+  <p><code>multipart/form-data</code> with field <code>photo</code> (JPEG/PNG/GIF/WebP, ≤10MB). Returns a structured assessment produced by Claude vision:</p>
+  <pre><code>{
+  "damageTypes": ["roof damage", "broken windows"],
+  "severity": "major",
+  "estimatedRepairCost": { "low": 28000, "mid": 42000, "high": 67000 },
+  "insuranceClaimRecommended": true,
+  "photos": [{ "url": "inline-upload", "analysis": "…" }]
+}</code></pre>
+
+  <h2 id="errors">Errors</h2>
+  <p>All errors share one envelope:</p>
+  <pre><code>{ "error": { "code": "bad_request", "message": "…", "details": … } }</code></pre>
+  <table>
+    <tr><th>Status</th><th>Code</th><th>Meaning</th></tr>
+    <tr><td>400</td><td><code>bad_request</code></td><td>Invalid input</td></tr>
+    <tr><td>401</td><td><code>unauthorized</code></td><td>Missing/invalid API key or webhook signature</td></tr>
+    <tr><td>404</td><td><code>not_found</code></td><td>Resource not found</td></tr>
+    <tr><td>429</td><td><code>rate_limited</code></td><td>Plan rate limit exceeded</td></tr>
+    <tr><td>503</td><td><code>service_unavailable</code></td><td>Optional provider not configured</td></tr>
+    <tr><td>500</td><td><code>internal_error</code></td><td>Unexpected error</td></tr>
+  </table>
+
+  <p style="margin-top:3rem;font-size:0.8rem">© IRIS Intelligence, Inc. · Built with FEMA · USGS · NOAA data</p>
+</main>
+</div>
+</body>
+</html>

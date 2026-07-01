@@ -1,0 +1,40 @@
+{
+  "name": "iris",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IRIS — AI infrastructure for disaster response. Risk APIs, AI phone agents, autonomous monitoring.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n web,dash,api,agents -c blue,magenta,green,yellow \"pnpm --filter @iris/web dev\" \"pnpm --filter @iris/dashboard dev\" \"pnpm --filter @iris/api dev\" \"pnpm --filter @iris/agents dev\"",
+    "build": "pnpm -r build",
+    "build:vercel": "pnpm -r build && node scripts/assemble-static.mjs",
+    "typecheck": "pnpm -r typecheck && tsc -p api/tsconfig.json --noEmit",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "node scripts/migrate.mjs --seed"
+  },
+  "dependencies": {
+    "@iris/agents": "workspace:*",
+    "@iris/api": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^8.57.1",
+    "pg": "^8.13.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

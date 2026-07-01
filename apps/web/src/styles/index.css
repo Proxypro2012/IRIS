@@ -1,0 +1,175 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand colors */
+  --iris-black: #020407;
+  --iris-deep: #060d1a;
+  --iris-navy: #0a1628;
+  --iris-blue: #1a3a6e;
+  --iris-electric: #2563EB;
+  --iris-sky: #60a5fa;
+  --iris-glow: #93c5fd;
+  --iris-white: #f8faff;
+  --iris-muted: rgba(148, 163, 184, 0.6);
+
+  /* Semantic */
+  --iris-danger: #ef4444;
+  --iris-warn: #f59e0b;
+  --iris-ok: #10b981;
+
+  /* Fonts */
+  --font-display: 'Clash Display', 'Fraunces', serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis owns scrolling */
+}
+
+body {
+  background: var(--iris-black);
+  color: var(--iris-white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--iris-electric);
+  color: var(--iris-white);
+}
+
+/* ── Custom cursor (desktop only) ─────────────────────────────────────── */
+@media (pointer: fine) {
+  .iris-cursor-dot,
+  .iris-cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    border-radius: 9999px;
+    z-index: 9999;
+    will-change: transform;
+  }
+  .iris-cursor-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--iris-sky);
+  }
+  .iris-cursor-ring {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(96, 165, 250, 0.5);
+    transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease;
+  }
+  .iris-cursor-ring.is-hovering {
+    width: 52px;
+    height: 52px;
+    border-color: rgba(147, 197, 253, 0.9);
+  }
+}
+@media (pointer: coarse) {
+  .iris-cursor-dot,
+  .iris-cursor-ring {
+    display: none;
+  }
+}
+
+/* ── Status pill blink ─────────────────────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+.status-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+/* ── Diagonal scanline texture (Problem section) ───────────────────────── */
+.scanlines {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.02) 0px,
+    rgba(148, 163, 184, 0.02) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
+
+/* ── Frosted glass pillar cards ────────────────────────────────────────── */
+.pillar-card {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10, 22, 40, 0.7);
+  border: 1px solid rgba(37, 99, 235, 0.15);
+  transition: border-color 0.4s ease, transform 0.4s ease;
+}
+.pillar-card:hover {
+  border-color: rgba(37, 99, 235, 0.5);
+}
+
+/* ── Marquee ───────────────────────────────────────────────────────────── */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* ── Pricing card hover ────────────────────────────────────────────────── */
+.pricing-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease,
+    box-shadow 0.35s ease;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+.pricing-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--iris-electric);
+  box-shadow: 0 24px 60px -24px rgba(37, 99, 235, 0.35);
+}
+
+/* ── Terminal caret ────────────────────────────────────────────────────── */
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.terminal-caret::after {
+  content: '▋';
+  color: var(--iris-sky);
+  animation: caret-blink 0.9s step-end infinite;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────── */
+.btn-primary {
+  @apply inline-flex min-h-[44px] items-center justify-center rounded-full bg-iris-electric px-7 py-3 font-medium text-iris-white;
+  transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+}
+.btn-primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -12px rgba(37, 99, 235, 0.6);
+}
+.btn-ghost {
+  @apply inline-flex min-h-[44px] items-center justify-center rounded-full border border-slate-600/60 px-7 py-3 font-medium text-iris-white;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.btn-ghost:hover {
+  border-color: var(--iris-sky);
+  background: rgba(37, 99, 235, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

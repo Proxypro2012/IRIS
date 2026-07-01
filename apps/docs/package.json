@@ -1,0 +1,10 @@
+{
+  "name": "@iris/docs",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "mkdir -p dist && cp index.html dist/index.html",
+    "typecheck": "echo 'docs: static html, nothing to typecheck'"
+  }
+}
